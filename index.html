@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Book Self</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@500;700&family=Cormorant+Garamond:ital,wght@1,600&family=Pinyon+Script&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#242424;
+  --surface:#2e2e2e;
+  --surface2:#383838;
+  --border:#444444;
+  --border2:#333;
+  --text:#e8e8e8;
+  --text2:#a0a0a0;
+  --text3:#5a5a5a;
+  --accent:#c8a96e;
+  --accent2:#e8c98e;
+  --shelf:#1a1a1a;
+  --shelf-line:#252525;
+}
+html,body{height:100%}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* ── HEADER ─────────────────────────────────────────────── */
+.hdr{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:20px 32px;
+  background:var(--bg);
+  border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:20;
+  flex-wrap:wrap;gap:12px;
+}
+.brand{
+  font-family:'Pinyon Script',cursive;font-size:38px;letter-spacing:1px;
+  color:#c8c8c8;
+  text-shadow:
+    0 1px 3px rgba(0,0,0,.4),
+    0 2px 8px rgba(0,0,0,.2);
+  user-select:none;line-height:1;
+}
+.brand span{color:#a8a8a8}
+.hdr-right{display:flex;align-items:center;gap:10px}
+.stat{font-size:12px;color:var(--text3);letter-spacing:.5px;text-transform:uppercase}
+.stat strong{color:var(--accent);font-weight:500}
+.btn{padding:8px 16px;border:none;border-radius:4px;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;transition:all .15s;display:flex;align-items:center;gap:6px;letter-spacing:.3px}
+.btn-add{background:var(--surface2);color:var(--text);border:1px solid var(--border2)}
+.btn-add:hover{border-color:var(--accent);color:var(--accent)}
+.btn-icon{background:none;border:1px solid var(--border);color:var(--text3);width:34px;height:34px;justify-content:center;padding:0;font-size:15px;border-radius:4px}
+.btn-icon:hover{border-color:var(--border2);color:var(--text)}
+
+/* ── FILTER BAR ─────────────────────────────────────────── */
+.filter-bar{
+  padding:10px 32px;
+  background:var(--bg);
+  border-bottom:1px solid var(--border);
+}
+.filter-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.filter-toggle{
+  display:flex;align-items:center;gap:7px;
+  padding:6px 14px;border-radius:4px;border:1px solid var(--border);
+  background:none;color:var(--text2);
+  font-size:12px;font-weight:500;cursor:pointer;font-family:inherit;
+  letter-spacing:.4px;text-transform:uppercase;transition:all .12s;
+}
+.filter-toggle:hover{border-color:var(--border2);color:var(--text)}
+.filter-toggle.on{border-color:var(--accent);color:var(--accent)}
+.filter-toggle .chev{font-size:9px;transition:transform .2s;opacity:.6}
+.filter-toggle.on .chev{transform:rotate(180deg)}
+.active-tag{padding:2px 8px;border-radius:3px;background:rgba(200,169,110,.15);color:var(--accent);font-size:11px}
+.filter-options{
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  max-height:0;overflow:hidden;opacity:0;
+  transition:max-height .25s ease,opacity .2s ease,margin-top .2s;
+  margin-top:0;
+}
+.filter-options.open{max-height:200px;opacity:1;margin-top:10px}
+.filter-chip{
+  display:flex;align-items:center;gap:5px;
+  padding:5px 12px;border-radius:4px;border:1px solid var(--border);
+  background:none;color:var(--text2);
+  font-size:12px;font-weight:500;cursor:pointer;font-family:inherit;
+  letter-spacing:.3px;transition:all .12s;
+}
+.filter-chip:hover{border-color:var(--border2);color:var(--text)}
+.filter-chip.on{border-color:var(--accent);color:var(--accent);background:rgba(200,169,110,.08)}
+.filter-chip .cnt{color:var(--text3);font-weight:400;font-size:11px}
+.filter-chip.on .cnt{color:rgba(200,169,110,.6)}
+.gdot{width:8px;height:8px;border-radius:50%;display:inline-block;opacity:.85}
+
+/* ── SHELF WRAP ─────────────────────────────────────────── */
+.shelf-wrap{padding:40px 32px 80px;max-width:1400px;margin:0 auto}
+
+/* ── BOOKSHELF FRAME ────────────────────────────────────── */
+.bookshelf-frame{
+  background:var(--shelf);
+  border:1px solid var(--border);
+  border-radius:2px;
+  padding:24px 24px 0;
+  position:relative;
+  box-shadow:0 24px 80px rgba(0,0,0,.8), inset 0 0 60px rgba(0,0,0,.3);
+}
+/* 좌우 프레임 수직선 */
+.bookshelf-frame::before,
+.bookshelf-frame::after{
+  content:'';position:absolute;top:0;bottom:0;width:18px;
+  background:var(--surface);
+  border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+}
+.bookshelf-frame::before{left:0;border-left:1px solid var(--border);border-right:1px solid var(--border)}
+.bookshelf-frame::after{right:0;border-right:1px solid var(--border);border-left:1px solid var(--border)}
+
+.library{
+  display:flex;flex-wrap:wrap;align-content:flex-start;
+  gap:0 6px;
+  padding:0 4px;
+  --bh:180px;
+  --gap:50px;
+  row-gap:var(--gap);
+  background-image:repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent calc(var(--bh) + 10px),
+    var(--surface) calc(var(--bh) + 10px),
+    var(--surface) calc(var(--bh) + 16px),
+    var(--surface2) calc(var(--bh) + 16px),
+    var(--surface2) calc(var(--bh) + 18px),
+    var(--surface) calc(var(--bh) + 18px),
+    var(--surface) calc(var(--bh) + var(--gap))
+  );
+}
+
+/* ── BOOK SPINE ─────────────────────────────────────────── */
+.book{
+  position:relative;
+  height:var(--bh);
+  flex-shrink:0;
+  display:flex;align-items:flex-end;justify-content:center;
+  cursor:pointer;
+  transform-origin:bottom center;
+  transform:rotate(var(--tilt,0deg));
+  transition:transform .18s ease,filter .18s ease;
+}
+.book:hover{transform:translateY(-12px) rotate(var(--tilt,0deg));filter:brightness(1.25)}
+
+.spine{
+  position:relative;
+  width:100%;
+  border-radius:1px 1px 0 0;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+  box-shadow:
+    2px 0 4px rgba(0,0,0,.5),
+    -1px 0 2px rgba(255,255,255,.04) inset,
+    0 -1px 0 rgba(255,255,255,.06) inset;
+}
+/* spine overlay removed — clean flat look */
+.spine .top-stripe{display:none}
+.spine .vtitle{
+  writing-mode:vertical-rl;text-orientation:mixed;
+  color:rgba(255,255,255,.82);
+  font-family:'Noto Sans KR',sans-serif;
+  font-weight:500;letter-spacing:3px;
+  max-height:78%;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  text-shadow:0 1px 3px rgba(0,0,0,.5);
+  padding-top:22%;
+  position:relative;z-index:1;
+}
+.spine .rbadge{display:none}
+
+/* 추가 슬롯 */
+.add-slot{
+  height:var(--bh);width:48px;flex-shrink:0;
+  border:1px dashed var(--border2);border-radius:1px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  color:var(--text3);cursor:pointer;transition:all .15s;font-size:11px;text-align:center;
+  letter-spacing:.3px;
+}
+.add-slot:hover{border-color:var(--accent);color:var(--accent)}
+.add-slot .plus{font-size:22px;line-height:1;font-weight:200;color:inherit}
+
+/* 빈 상태 */
+.empty-state{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:12px;color:var(--text3);padding:80px 20px;text-align:center;font-size:13px;
+  letter-spacing:.5px;
+}
+.empty-state .icon{font-size:40px;opacity:.2}
+
+/* ── MODAL ──────────────────────────────────────────────── */
+.overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.75);
+  display:none;align-items:center;justify-content:center;z-index:50;padding:16px;
+  backdrop-filter:blur(4px);
+}
+.overlay.show{display:flex}
+.modal{
+  background:var(--surface);border:1px solid var(--border2);
+  border-radius:6px;width:100%;max-width:480px;max-height:90vh;
+  overflow-y:auto;box-shadow:0 32px 80px rgba(0,0,0,.7);
+}
+.modal-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 20px;border-bottom:1px solid var(--border);
+  position:sticky;top:0;background:var(--surface);z-index:2;
+}
+.modal-head h2{font-size:14px;font-weight:500;color:var(--text);letter-spacing:.8px;text-transform:uppercase}
+.modal-close{background:none;border:none;font-size:16px;color:var(--text3);cursor:pointer;width:28px;height:28px;border-radius:3px;display:flex;align-items:center;justify-content:center;transition:all .12s}
+.modal-close:hover{background:var(--surface2);color:var(--text)}
+.modal-body{padding:16px 20px 20px}
+
+/* modal tabs */
+.mtabs{display:flex;border-bottom:1px solid var(--border)}
+.mtab{flex:1;padding:12px 4px;background:none;border:none;cursor:pointer;font-family:inherit;font-size:12px;color:var(--text3);border-bottom:2px solid transparent;font-weight:500;transition:all .12s;letter-spacing:.4px;text-transform:uppercase}
+.mtab.on{color:var(--accent);border-bottom-color:var(--accent)}
+.mtab:hover:not(.on){color:var(--text)}
+.mtab-content{display:none}
+.mtab-content.on{display:block}
+
+/* form */
+.fg{margin-bottom:14px}
+.fl{font-size:11px;color:var(--text3);margin-bottom:6px;display:block;font-weight:500;letter-spacing:.6px;text-transform:uppercase}
+.fi,.fta,.sel{
+  width:100%;background:var(--surface2);border:1px solid var(--border);
+  border-radius:4px;padding:9px 12px;font-size:13px;color:var(--text);font-family:inherit;
+  transition:border-color .12s;
+}
+.fi:focus,.fta:focus,.sel:focus{outline:none;border-color:var(--accent)}
+.fta{min-height:80px;resize:vertical;line-height:1.6}
+.sel{appearance:none;-webkit-appearance:none;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%235a5a5a'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;padding-right:30px}
+.search-row{display:flex;gap:8px;margin-bottom:14px}
+.search-row .fi{flex:1}
+.api-note{font-size:12px;color:var(--text3);background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:12px;line-height:1.7}
+.api-note a{color:var(--accent);cursor:pointer;text-decoration:underline}
+
+/* search results */
+.sr-list{display:flex;flex-direction:column;gap:6px;max-height:320px;overflow-y:auto}
+.sr-item{display:flex;gap:12px;border:1px solid var(--border);border-radius:4px;padding:10px;cursor:pointer;transition:all .12s;align-items:center}
+.sr-item:hover{border-color:var(--border2);background:var(--surface2)}
+.sr-cover{width:40px;height:58px;border-radius:2px;object-fit:cover;background:var(--surface2);flex-shrink:0}
+.sr-info{flex:1;min-width:0}
+.sr-title{font-size:13px;font-weight:500;color:var(--text);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sr-author{font-size:11px;color:var(--text3);margin-top:3px;letter-spacing:.3px}
+.sr-empty{font-size:13px;color:var(--text3);text-align:center;padding:20px 0;letter-spacing:.3px}
+
+/* stars */
+.stars{display:flex;gap:4px}
+.star{font-size:24px;cursor:pointer;color:var(--border2);transition:color .1s;line-height:1;user-select:none}
+.star.lit{color:var(--accent)}
+
+/* detail modal */
+.detail-head{display:flex;gap:18px;padding:20px 20px 0}
+.detail-info{flex:1;min-width:0}
+.detail-title{font-family:'Noto Serif KR',serif;font-weight:700;font-size:16px;color:var(--text);line-height:1.35;margin-bottom:6px}
+.detail-author{font-size:12px;color:var(--text3);margin-bottom:14px;letter-spacing:.4px}
+
+/* buttons */
+.btn-row{display:flex;gap:8px;margin-top:16px}
+.btn-save{
+  flex:1;padding:10px;background:var(--accent);color:#0a0a0a;
+  border:none;border-radius:4px;font-weight:700;font-size:13px;cursor:pointer;
+  font-family:inherit;letter-spacing:.5px;transition:background .12s;
+}
+.btn-save:hover{background:var(--accent2)}
+.btn-del{padding:10px 16px;background:none;color:var(--text3);border:1px solid var(--border);border-radius:4px;font-weight:500;font-size:13px;cursor:pointer;font-family:inherit;letter-spacing:.3px;transition:all .12s}
+.btn-del:hover{border-color:#c0392b;color:#c0392b}
+.m-submit{
+  width:100%;padding:10px;background:var(--accent);color:#0a0a0a;
+  border:none;border-radius:4px;font-weight:700;font-size:13px;cursor:pointer;
+  font-family:inherit;letter-spacing:.5px;transition:background .12s;margin-top:4px;
+}
+.m-submit:hover{background:var(--accent2)}
+
+/* placeholder in modals */
+.placeholder{
+  width:100%;height:100%;display:flex;align-items:center;justify-content:center;
+  padding:12px;text-align:center;color:rgba(255,255,255,.7);
+  font-weight:500;font-size:12px;line-height:1.4;border-radius:3px;
+  font-family:'Noto Sans KR',sans-serif;letter-spacing:.5px;
+}
+
+@media(max-width:640px){
+  .hdr{padding:14px 16px}
+  .filter-bar{padding:10px 16px}
+  .shelf-wrap{padding:20px 10px 60px}
+  .bookshelf-frame{padding:16px 14px 0}
+  .library{--bh:150px;--gap:42px;gap:0 4px}
+  .brand{font-size:28px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="hdr">
+    <div class="brand">My Book <span>Self</span></div>
+    <div class="hdr-right">
+      <div class="stat">총 <strong id="bookCount">0</strong>권</div>
+      <button class="btn btn-add" id="btnAdd">＋ 추가</button>
+      <button class="btn btn-icon" id="btnSettings" title="알라딘 API 키 설정">⚙</button>
+    </div>
+  </header>
+
+  <div class="filter-bar" id="filterBar">
+    <div class="filter-row">
+      <button class="filter-toggle" id="ratingFilterToggle">
+        <span>별점</span>
+        <span class="active-tag" id="ratingActiveTag" style="display:none"></span>
+        <span class="chev">▾</span>
+      </button>
+      <button class="filter-toggle" id="genreFilterToggle">
+        <span>장르</span>
+        <span class="active-tag" id="genreActiveTag" style="display:none"></span>
+        <span class="chev">▾</span>
+      </button>
+    </div>
+    <div class="filter-options" id="ratingFilterOptions"></div>
+    <div class="filter-options" id="genreFilterOptions"></div>
+  </div>
+
+  <div class="shelf-wrap">
+    <div class="bookshelf-frame">
+      <div class="library" id="library"></div>
+    </div>
+    <div class="empty-state" id="emptyState" style="display:none">
+      <div class="icon">◫</div>
+      <div>책장이 비어있습니다<br><br>+ 추가 버튼으로 첫 번째 책을 꽂아보세요</div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Book Modal -->
+<div class="overlay" id="addModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>책 추가</h2>
+      <button class="modal-close" id="closeAdd">✕</button>
+    </div>
+    <div class="mtabs">
+      <button class="mtab on" data-tab="search">검색</button>
+      <button class="mtab" data-tab="manual">직접 입력</button>
+    </div>
+    <div class="modal-body">
+      <div class="mtab-content on" id="tab-search">
+        <div class="search-row">
+          <input class="fi" id="searchInput" placeholder="책 제목 또는 저자">
+          <button class="btn btn-add" id="searchBtn">검색</button>
+        </div>
+        <div class="sr-list" id="searchResults"></div>
+        <div class="api-note" id="apiNote" style="margin-top:12px"></div>
+      </div>
+      <div class="mtab-content" id="tab-manual">
+        <div class="fg"><label class="fl">제목 *</label><input class="fi" id="m-title" placeholder="책 제목"></div>
+        <div class="fg"><label class="fl">저자</label><input class="fi" id="m-author" placeholder="저자명"></div>
+        <div class="fg"><label class="fl">ISBN</label><input class="fi" id="m-isbn" placeholder="예: 9788936434267" inputmode="numeric"></div>
+        <div class="fg"><label class="fl">장르</label><select class="sel" id="m-genre"></select></div>
+        <div class="fg"><label class="fl">페이지 수</label><input class="fi" id="m-pages" placeholder="예: 320" inputmode="numeric" type="number" min="1"></div>
+        <div class="fg"><label class="fl">평점</label><div class="stars" id="m-stars"></div></div>
+        <div class="fg"><label class="fl">한줄평</label><textarea class="fta" id="m-memo" placeholder="이 책에 대한 생각을 자유롭게 남겨보세요"></textarea></div>
+        <button class="m-submit" id="m-submit">책장에 꽂기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Detail Modal -->
+<div class="overlay" id="detailModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>책 정보</h2>
+      <button class="modal-close" id="closeDetail">✕</button>
+    </div>
+    <div class="detail-head">
+      <div id="d-cover-slot" style="width:100px;height:148px;flex-shrink:0"></div>
+      <div class="detail-info">
+        <div class="detail-title" id="d-title"></div>
+        <div class="stars" id="d-stars" style="margin-bottom:10px"></div>
+        <div class="detail-author" id="d-author"></div>
+      </div>
+    </div>
+    <div class="modal-body" style="padding-top:14px">
+      <div class="fg"><label class="fl">장르</label><select class="sel" id="d-genre"></select></div>
+      <div class="fg"><label class="fl">페이지 수</label><input class="fi" id="d-pages" placeholder="예: 320" inputmode="numeric" type="number" min="1"></div>
+      <div class="fg"><label class="fl">한줄평</label><textarea class="fta" id="d-memo" placeholder="이 책에 대한 생각을 자유롭게 남겨보세요"></textarea></div>
+      <div class="btn-row">
+        <button class="btn-save" id="d-save">저장</button>
+        <button class="btn-del" id="d-del">책장에서 빼기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Settings Modal -->
+<div class="overlay" id="settingsModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>알라딘 API 설정</h2>
+      <button class="modal-close" id="closeSettings">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="api-note" style="margin-bottom:14px">
+        책 검색 기능을 쓰려면 <b>알라딘 Open API 키(TTBKey)</b>가 필요합니다.<br><br>
+        1. <a href="https://blog.aladin.co.kr/openapi/popup/6695306" target="_blank" rel="noopener">알라딘 TTB API 신청 페이지</a>에서 무료로 발급<br>
+        2. 발급받은 키를 아래에 입력 후 저장<br><br>
+        키 없이도 직접 입력 탭으로 책을 추가할 수 있습니다.
+      </div>
+      <div class="fg"><label class="fl">TTBKey</label><input class="fi" id="ttbkeyInput" placeholder="ttbXXXXXXXXXXXX"></div>
+      <button class="btn-save" style="width:100%" id="saveKey">저장</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY='my_library_books_v1';
+const KEY_STORAGE='aladin_ttbkey';
+let books=[];
+let editingId=null;
+let mRating=0, dRating=0;
+let activeFilter='all'; // 'all' | 0(unrated) | 1-5
+let filterOpen=false;
+let activeGenreFilter='all'; // 'all' | genre string | 'none'
+let genreFilterOpen=false;
+
+const GENRES=['소설','시/에세이','인문','역사','경제/경영','자기계발','과학','예술/대중문화','만화','IT/컴퓨터','기타'];
+
+function mapAladinGenre(categoryName){
+  if(!categoryName) return '기타';
+  const parts=categoryName.split('>').map(s=>s.trim());
+  const seg=(parts[1]||parts[0]||'');
+  if(seg.includes('소설')||seg.includes('시/희곡')) return '소설';
+  if(seg.includes('시')||seg.includes('에세이')) return '시/에세이';
+  if(seg.includes('인문')) return '인문';
+  if(seg.includes('역사')) return '역사';
+  if(seg.includes('경제')||seg.includes('경영')) return '경제/경영';
+  if(seg.includes('자기계발')) return '자기계발';
+  if(seg.includes('과학')) return '과학';
+  if(seg.includes('예술')||seg.includes('대중문화')) return '예술/대중문화';
+  if(seg.includes('만화')) return '만화';
+  if(seg.includes('컴퓨터')||seg.includes('IT')) return 'IT/컴퓨터';
+  return '기타';
+}
+
+function fillGenreSelect(selectId, current){
+  const sel=document.getElementById(selectId);
+  sel.innerHTML='<option value="">장르 선택 안 함</option>'
+    + GENRES.map(g=>`<option value="${g}">${g}</option>`).join('');
+  sel.value=current||'';
+}
+
+const PLACEHOLDER_COLORS=['#3a4a5c','#4a3a5c','#2e5047','#5c3a3a','#3a5c4a','#5c4a2e','#4a4a3a','#3a4a3a'];
+
+// 장르별 책등 색상
+const GENRE_COLORS={
+  '소설':'#8b3a3a',
+  '시/에세이':'#6b5a8a',
+  '인문':'#3a5a7a',
+  '역사':'#6a6030',
+  '경제/경영':'#2a6050',
+  '자기계발':'#8a5020',
+  '과학':'#2a6880',
+  '예술/대중문화':'#8a4a6a',
+  '만화':'#8a7020',
+  'IT/컴퓨터':'#404858',
+  '기타':'#4a4030'
+};
+
+// 장르가 지정된 책은 장르색, 미분류 책은 제목 해시 기반 색상
+function spineColorFor(book){
+  if(book.genre && GENRE_COLORS[book.genre]) return GENRE_COLORS[book.genre];
+  return colorFor(book.title||book.id||'?');
+}
+
+function load(){ try{ books=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]'); }catch(e){ books=[]; } }
+function save(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(books)); }catch(e){} }
+function getKey(){ return localStorage.getItem(KEY_STORAGE)||''; }
+
+function kyoboCoverUrl(isbn13){
+  if(!isbn13) return null;
+  const clean=isbn13.replace(/[^0-9]/g,'');
+  if(clean.length!==13) return null;
+  return `https://contents.kyobobook.co.kr/sih/fit-in/458x0/pdt/${clean}.jpg`;
+}
+
+function colorFor(str){
+  return PLACEHOLDER_COLORS[hashStr(str)%PLACEHOLDER_COLORS.length];
+}
+
+function hashStr(str){
+  let h=0;
+  for(let i=0;i<str.length;i++) h=(h*31+str.charCodeAt(i))>>>0;
+  return h;
+}
+
+// 책등(spine) 요소 생성 — 책마다 고유한 너비/높이/기울기를 부여
+function buildSpineEl(book){
+  const h=hashStr(book.id||book.title||'');
+  const heightPct=76 + ((h>>>4) % 25);    // 76~100%
+  const tilt=(h % 7===0) ? (((h>>>8)%2===0)?-1:1) * (2 + ((h>>>12)%3)) : 0;
+
+  // 페이지 수 → 책등 너비 (없으면 해시 기반 폴백)
+  let width;
+  if(book.pages && book.pages>0){
+    // 100p 이하 = 28px, 1000p 이상 = 84px, 그 사이 선형 보간
+    const p=Math.max(100, Math.min(1000, book.pages));
+    width=Math.round(28 + (p-100)/900 * 56);
+  } else {
+    width=38 + (h % 28); // 38~65px (페이지 미입력 시 해시 기반)
+  }
+
+  const outer=document.createElement('div');
+  outer.className='book';
+  outer.style.width=width+'px';
+  outer.style.setProperty('--tilt', tilt+'deg');
+  // 기울어진 책이 옆 책과 겹치지 않도록 여백 추가
+  if(Math.abs(tilt)>0){
+    const margin=Math.round(Math.abs(tilt)*1.8)+'px';
+    outer.style.marginLeft=margin;
+    outer.style.marginRight=margin;
+  }
+
+  const spine=document.createElement('div');
+  spine.className='spine';
+  spine.style.height=heightPct+'%';
+  spine.style.background=spineColorFor(book);
+
+  const band1=document.createElement('div'); band1.className='band band1';
+  const band2=document.createElement('div'); band2.className='band band2';
+  spine.appendChild(band1);
+  spine.appendChild(band2);
+
+  const vt=document.createElement('div');
+  vt.className='vtitle';
+  vt.style.fontSize=Math.max(9, Math.min(13, width*0.18))+'px';
+  vt.textContent=book.title||'';
+  spine.appendChild(vt);
+
+  if(book.rating>0){
+    const rb=document.createElement('div');
+    rb.className='rbadge';
+    rb.textContent='★'+book.rating;
+    spine.appendChild(rb);
+  }
+
+  outer.appendChild(spine);
+  return outer;
+}
+
+function buildCoverEl(book, sizeClass){
+  const wrap=document.createElement('div');
+  wrap.style.width='100%';
+  wrap.style.height='100%';
+  wrap.style.position='relative';
+
+  const candidates=[];
+  const kyobo=kyoboCoverUrl(book.isbn);
+  if(kyobo) candidates.push(kyobo);
+  if(book.cover) candidates.push(book.cover);
+
+  if(candidates.length===0){
+    showPlaceholder();
+    return wrap;
+  }
+
+  const img=document.createElement('img');
+  img.style.width='100%';
+  img.style.height='100%';
+  img.style.objectFit='cover';
+  img.style.display='block';
+  img.style.borderRadius=sizeClass==='detail'?'4px':'3px 5px 5px 3px';
+  let idx=0;
+  img.src=candidates[idx];
+  img.onerror=()=>{
+    idx++;
+    if(idx<candidates.length){ img.src=candidates[idx]; }
+    else { wrap.innerHTML=''; showPlaceholder(); }
+  };
+  wrap.appendChild(img);
+  return wrap;
+
+  function showPlaceholder(){
+    const ph=document.createElement('div');
+    ph.className='placeholder';
+    ph.style.background=spineColorFor(book);
+    ph.style.width='100%';
+    ph.style.height='100%';
+    ph.style.borderRadius=sizeClass==='detail'?'4px':'3px 5px 5px 3px';
+    ph.textContent=book.title||'제목 없음';
+    wrap.appendChild(ph);
+  }
+}
+
+const FILTER_CHIPS=[
+  {key:'all', label:'전체'},
+  {key:5, label:'★★★★★'},
+  {key:4, label:'★★★★☆'},
+  {key:3, label:'★★★☆☆'},
+  {key:2, label:'★★☆☆☆'},
+  {key:1, label:'★☆☆☆☆'},
+  {key:'none', label:'미평가'},
+];
+
+function renderFilterBar(){
+  // ── 별점 필터 ───────────────────────────────────────
+  const toggle=document.getElementById('ratingFilterToggle');
+  const optionsEl=document.getElementById('ratingFilterOptions');
+  const activeTag=document.getElementById('ratingActiveTag');
+
+  toggle.classList.toggle('on', activeFilter!=='all');
+  if(activeFilter==='all'){
+    activeTag.style.display='none';
+  } else {
+    const cur=FILTER_CHIPS.find(c=>c.key===activeFilter);
+    activeTag.style.display='';
+    activeTag.textContent=cur?cur.label:'';
+  }
+  optionsEl.classList.toggle('open', filterOpen);
+  optionsEl.innerHTML='';
+
+  const counts={all:books.length, none:0, 1:0,2:0,3:0,4:0,5:0};
+  books.forEach(b=>{
+    const r=b.rating||0;
+    if(r===0) counts.none++; else counts[r]++;
+  });
+
+  FILTER_CHIPS.forEach(c=>{
+    const cnt = c.key==='all' ? counts.all : (c.key==='none' ? counts.none : counts[c.key]);
+    const chip=document.createElement('button');
+    chip.className='filter-chip'+(activeFilter===c.key?' on':'');
+    chip.innerHTML=`<span>${c.label}</span><span class="cnt">${cnt}</span>`;
+    chip.onclick=()=>{
+      activeFilter=c.key;
+      filterOpen=false;
+      renderLibrary();
+    };
+    optionsEl.appendChild(chip);
+  });
+
+  // ── 장르 필터 ───────────────────────────────────────
+  const gToggle=document.getElementById('genreFilterToggle');
+  const gOptionsEl=document.getElementById('genreFilterOptions');
+  const gActiveTag=document.getElementById('genreActiveTag');
+
+  gToggle.classList.toggle('on', activeGenreFilter!=='all');
+  if(activeGenreFilter==='all'){
+    gActiveTag.style.display='none';
+  } else {
+    gActiveTag.style.display='';
+    gActiveTag.textContent= activeGenreFilter==='none' ? '미분류' : activeGenreFilter;
+  }
+  gOptionsEl.classList.toggle('open', genreFilterOpen);
+  gOptionsEl.innerHTML='';
+
+  // 실제 책에 존재하는 장르만 칩으로 표시 (GENRES 순서 기준)
+  const genreCounts={};
+  let noneCount=0;
+  books.forEach(b=>{
+    if(b.genre){ genreCounts[b.genre]=(genreCounts[b.genre]||0)+1; }
+    else { noneCount++; }
+  });
+  const presentGenres=GENRES.filter(g=>genreCounts[g]);
+
+  const gChips=[{key:'all',label:'전체',cnt:books.length}];
+  presentGenres.forEach(g=>gChips.push({key:g,label:g,cnt:genreCounts[g]}));
+  if(noneCount>0) gChips.push({key:'none',label:'미분류',cnt:noneCount});
+
+  gChips.forEach(c=>{
+    const dotColor = GENRE_COLORS[c.key] || (c.key==='all' ? null : '#9c8a72');
+    const dot = dotColor ? `<span class="gdot" style="background:${dotColor}"></span>` : '';
+    const chip=document.createElement('button');
+    chip.className='filter-chip'+(activeGenreFilter===c.key?' on':'');
+    chip.innerHTML=`${dot}<span>${c.label}</span><span class="cnt">${c.cnt}</span>`;
+    chip.onclick=()=>{
+      activeGenreFilter=c.key;
+      genreFilterOpen=false;
+      renderLibrary();
+    };
+    gOptionsEl.appendChild(chip);
+  });
+}
+
+function renderLibrary(){
+  renderFilterBar();
+
+  const lib=document.getElementById('library');
+  const empty=document.getElementById('emptyState');
+  lib.innerHTML='';
+
+  const filtered = books.filter(b=>{
+    let okRating;
+    if(activeFilter==='all') okRating=true;
+    else if(activeFilter==='none') okRating=!(b.rating>0);
+    else okRating=(b.rating||0)===activeFilter;
+
+    let okGenre;
+    if(activeGenreFilter==='all') okGenre=true;
+    else if(activeGenreFilter==='none') okGenre=!b.genre;
+    else okGenre=b.genre===activeGenreFilter;
+
+    return okRating && okGenre;
+  });
+
+  if(books.length===0){
+    empty.style.display='flex';
+    empty.querySelector('.icon').textContent='📖';
+    empty.querySelector('div:last-child').innerHTML='아직 책장이 비어있어요.<br>오른쪽 위 <b>＋ 책 추가</b> 버튼으로 첫 책을 꽂아보세요.';
+  } else if(filtered.length===0){
+    empty.style.display='flex';
+    empty.querySelector('.icon').textContent='🔍';
+    empty.querySelector('div:last-child').innerHTML='해당 조건의 책이 없어요.<br>다른 별점·장르를 선택하거나 <b>전체</b>를 눌러보세요.';
+  } else {
+    empty.style.display='none';
+  }
+
+  filtered.forEach(book=>{
+    const el=buildSpineEl(book);
+    el.title=book.title+(book.author?' - '+book.author:'');
+    el.onclick=()=>openDetail(book.id);
+    lib.appendChild(el);
+  });
+
+  if(activeFilter==='all' && activeGenreFilter==='all'){
+    const addSlot=document.createElement('div');
+    addSlot.className='add-slot';
+    addSlot.innerHTML='<div class="plus">+</div><div>책 추가</div>';
+    addSlot.onclick=()=>openAddModal();
+    lib.appendChild(addSlot);
+  }
+
+  document.getElementById('bookCount').textContent=books.length;
+}
+
+function renderStars(containerId, rating, onSet){
+  const c=document.getElementById(containerId);
+  c.innerHTML='';
+  for(let i=1;i<=5;i++){
+    const s=document.createElement('span');
+    s.className='star'+(i<=rating?' lit':'');
+    s.textContent=i<=rating?'★':'☆';
+    s.onclick=()=>{ onSet(i); };
+    s.onmouseover=()=>{
+      [...c.children].forEach((el,idx)=>{
+        el.className='star'+(idx<i?' lit':'');
+        el.textContent=idx<i?'★':'☆';
+      });
+    };
+    c.onmouseleave=()=>renderStars(containerId, onSet.current(), onSet);
+    c.appendChild(s);
+  }
+}
+
+function makeStarState(initial, containerId, onChange){
+  let val=initial;
+  const setter=(v)=>{ val=v; if(onChange) onChange(v); draw(); };
+  setter.current=()=>val;
+  function draw(){ renderStars(containerId, val, setter); }
+  draw();
+  return setter;
+}
+
+function openAddModal(){
+  document.getElementById('addModal').classList.add('show');
+  document.getElementById('searchInput').value='';
+  document.getElementById('searchResults').innerHTML='';
+  document.getElementById('m-title').value='';
+  document.getElementById('m-author').value='';
+  document.getElementById('m-isbn').value='';
+  document.getElementById('m-pages').value='';
+  document.getElementById('m-memo').value='';
+  fillGenreSelect('m-genre','');
+  mRating=0;
+  makeStarState(0,'m-stars',(v)=>{ mRating=v; });
+  updateApiNote();
+  setMTab('search');
+}
+function closeAddModal(){ document.getElementById('addModal').classList.remove('show'); }
+
+function setMTab(tab){
+  document.querySelectorAll('.mtab').forEach(el=>el.classList.toggle('on', el.dataset.tab===tab));
+  document.querySelectorAll('.mtab-content').forEach(el=>el.classList.toggle('on', el.id==='tab-'+tab));
+}
+
+function updateApiNote(){
+  const note=document.getElementById('apiNote');
+  if(!getKey()){
+    note.innerHTML='알라딘 API 키가 설정되지 않았습니다. <a id="goSettings1">⚙ 설정에서 키 입력하기</a> 또는 <b>직접 입력</b> 탭을 이용하세요.';
+    note.querySelector('#goSettings1').onclick=()=>{ closeAddModal(); openSettings(); };
+  } else {
+    note.innerHTML='';
+  }
+}
+
+function searchAladin(){
+  const q=document.getElementById('searchInput').value.trim();
+  const resultsEl=document.getElementById('searchResults');
+  if(!q) return;
+  const key=getKey();
+  if(!key){ updateApiNote(); return; }
+
+  resultsEl.innerHTML='<div class="sr-empty">검색 중...</div>';
+
+  const cbName='aladinCB_'+Date.now();
+  window[cbName]=function(data){
+    renderSearchResults((data && data.item) || []);
+    cleanup();
+  };
+  const script=document.createElement('script');
+  script.src='https://www.aladin.co.kr/ttb/api/ItemSearch.aspx'
+    +'?ttbkey='+encodeURIComponent(key)
+    +'&Query='+encodeURIComponent(q)
+    +'&QueryType=Keyword&MaxResults=20&start=1&SearchTarget=Book'
+    +'&output=js&Version=20131101&Cover=Big'
+    +'&Callback='+cbName;
+  script.onerror=function(){
+    resultsEl.innerHTML='<div class="sr-empty">검색에 실패했습니다. API 키를 확인해주세요.</div>';
+    cleanup();
+  };
+  document.body.appendChild(script);
+  function cleanup(){ delete window[cbName]; script.remove(); }
+}
+
+function renderSearchResults(items){
+  const resultsEl=document.getElementById('searchResults');
+  resultsEl.innerHTML='';
+  if(!items.length){
+    resultsEl.innerHTML='<div class="sr-empty">검색 결과가 없습니다.</div>';
+    return;
+  }
+  items.forEach(item=>{
+    const isbn13=(item.isbn13||'').replace(/[^0-9]/g,'');
+    const row=document.createElement('div');
+    row.className='sr-item';
+
+    const img=document.createElement('img');
+    img.className='sr-cover';
+    const kyobo=kyoboCoverUrl(isbn13);
+    img.src=kyobo||item.cover||'';
+    img.onerror=()=>{ if(img.src!==item.cover && item.cover){ img.src=item.cover; } else { img.style.visibility='hidden'; } };
+
+    const info=document.createElement('div');
+    info.className='sr-info';
+    const t=document.createElement('div'); t.className='sr-title'; t.textContent=item.title||'';
+    const a=document.createElement('div'); a.className='sr-author'; a.textContent=item.author||'';
+    info.appendChild(t); info.appendChild(a);
+
+    row.appendChild(img); row.appendChild(info);
+    row.onclick=()=>{
+      addBook({
+        title:item.title||'제목 없음',
+        author:(item.author||'').split(' (')[0],
+        isbn:isbn13,
+        cover:item.cover||'',
+        genre:mapAladinGenre(item.categoryName),
+        pages:parseInt(item.itemPage||item.subInfo?.itemPage)||0,
+        rating:0,
+        memo:''
+      }, true);
+      closeAddModal();
+    };
+    resultsEl.appendChild(row);
+  });
+}
+
+function addBook(book, openAfter){
+  book.id='b_'+Date.now()+'_'+Math.random().toString(36).slice(2,7);
+  books.push(book);
+  save();
+  renderLibrary();
+  if(openAfter) openDetail(book.id);
+}
+
+function openDetail(id){
+  const book=books.find(b=>b.id===id);
+  if(!book) return;
+  editingId=id;
+
+  const slot=document.getElementById('d-cover-slot');
+  slot.innerHTML='';
+  slot.appendChild(buildCoverEl(book,'detail'));
+
+  document.getElementById('d-title').textContent=book.title;
+  document.getElementById('d-author').textContent=book.author||'저자 정보 없음';
+  document.getElementById('d-memo').value=book.memo||'';
+  document.getElementById('d-pages').value=book.pages||'';
+  fillGenreSelect('d-genre', book.genre||'');
+  dRating=book.rating||0;
+  makeStarState(dRating,'d-stars',(v)=>{ dRating=v; });
+
+  document.getElementById('detailModal').classList.add('show');
+}
+function closeDetailModal(){ document.getElementById('detailModal').classList.remove('show'); editingId=null; }
+
+function saveDetail(){
+  const book=books.find(b=>b.id===editingId);
+  if(!book) return;
+  book.rating=dRating;
+  book.genre=document.getElementById('d-genre').value;
+  book.pages=parseInt(document.getElementById('d-pages').value)||0;
+  book.memo=document.getElementById('d-memo').value;
+  save();
+  renderLibrary();
+  const btn=document.getElementById('d-save');
+  btn.textContent='✅ 저장됨!';
+  setTimeout(()=>btn.textContent='💾 저장',1200);
+}
+
+function deleteBook(){
+  if(!editingId) return;
+  if(!confirm('이 책을 책장에서 빼시겠어요?')) return;
+  books=books.filter(b=>b.id!==editingId);
+  save();
+  renderLibrary();
+  closeDetailModal();
+}
+
+function submitManual(){
+  const title=document.getElementById('m-title').value.trim();
+  if(!title){ alert('책 제목을 입력해주세요.'); return; }
+  const author=document.getElementById('m-author').value.trim();
+  const isbn=document.getElementById('m-isbn').value.replace(/[^0-9]/g,'');
+  const memo=document.getElementById('m-memo').value;
+  const genre=document.getElementById('m-genre').value;
+  const pages=parseInt(document.getElementById('m-pages').value)||0;
+  addBook({ title, author, isbn, cover:'', genre, pages, rating:mRating, memo }, false);
+  closeAddModal();
+}
+
+function openSettings(){
+  document.getElementById('ttbkeyInput').value=getKey();
+  document.getElementById('settingsModal').classList.add('show');
+}
+function closeSettingsModal(){ document.getElementById('settingsModal').classList.remove('show'); }
+function saveSettings(){
+  const v=document.getElementById('ttbkeyInput').value.trim();
+  if(v) localStorage.setItem(KEY_STORAGE, v);
+  else localStorage.removeItem(KEY_STORAGE);
+  closeSettingsModal();
+}
+
+document.getElementById('btnAdd').onclick=openAddModal;
+document.getElementById('ratingFilterToggle').onclick=()=>{
+  filterOpen=!filterOpen;
+  renderFilterBar();
+};
+document.getElementById('genreFilterToggle').onclick=()=>{
+  genreFilterOpen=!genreFilterOpen;
+  renderFilterBar();
+};
+document.getElementById('closeAdd').onclick=closeAddModal;
+document.getElementById('addModal').addEventListener('click',e=>{ if(e.target.id==='addModal') closeAddModal(); });
+
+document.getElementById('closeDetail').onclick=closeDetailModal;
+document.getElementById('detailModal').addEventListener('click',e=>{ if(e.target.id==='detailModal') closeDetailModal(); });
+document.getElementById('d-save').onclick=saveDetail;
+document.getElementById('d-del').onclick=deleteBook;
+
+document.getElementById('btnSettings').onclick=openSettings;
+document.getElementById('closeSettings').onclick=closeSettingsModal;
+document.getElementById('settingsModal').addEventListener('click',e=>{ if(e.target.id==='settingsModal') closeSettingsModal(); });
+document.getElementById('saveKey').onclick=saveSettings;
+
+document.querySelectorAll('.mtab').forEach(t=>t.onclick=()=>setMTab(t.dataset.tab));
+document.getElementById('searchBtn').onclick=searchAladin;
+document.getElementById('searchInput').addEventListener('keydown',e=>{ if(e.key==='Enter') searchAladin(); });
+document.getElementById('m-submit').onclick=submitManual;
+
+load();
+renderLibrary();
+</script>
+</body>
+</html>
